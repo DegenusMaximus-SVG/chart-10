@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>chart 101</title>
-<meta name="claude:search" content="chart 101 este o tablă interactivă pentru desenat grafice cu lumânări japoneze, folosită ca să explici noțiuni de trading. Tragi cu degetul ca să creezi lumânări verzi sau roșii, le ajustezi maximul, minimul, deschiderea și închiderea, apoi adaugi linii de trend, suport și rezistență, zone, săgeți, niveluri Fibonacci, desen liber și etichete. Are tipare gata făcute (ciocan, doji, înghițire, steaua dimineții, dublu vârf, cap și umeri, breakout) cu explicații și o redare pas cu pas. Seamănă cu un grafic de tip TradingView simplificat, pe fundal cărbune cu accente neon cyan și violet.">
+<meta name="claude:search" content="chart 101 is an interactive candlestick drawing board for explaining trading concepts. Drag with a finger or mouse to create green or red candles, adjust their high, low, open and close, then add trend lines, support and resistance levels, zones, arrows, Fibonacci retracements, freehand drawing and labels. It includes ready-made patterns (hammer, doji, engulfing, morning star, double top, head and shoulders, breakout) with short explanations and a step-by-step replay. It looks like a simplified TradingView chart on a charcoal background with neon cyan and violet accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: practic, cu atmosfera brandului chart 101
-   IDEA: ecranul unui trader luminat ca logo-ul: triunghi alb, neon cyan și violet pe cărbune
-   PICTURE: graficul însuși, mare, sus; uneltele sub deget
-   COLOUR and TYPE: cărbune #14161b, cyan #7ff3ec, violet #b26bff; lumânări cyan-verde / roz-roșu; Outfit + Inter
-   LAYOUT: logo și titlu, grafic, bară de unelte, tipare cu explicație */
+/* VOICE: practical, with the chart 101 brand atmosphere
+   IDEA: a trader's screen lit like the logo: white triangle, neon cyan and violet on charcoal
+   PICTURE: the chart itself, large, on top; tools under the finger
+   COLOUR and TYPE: charcoal #14161b, cyan #7ff3ec, violet #b26bff; cyan-green / pink-red candles; Outfit + Inter
+   LAYOUT: logo and title, chart, toolbar, patterns with explanation */
 :root{color-scheme:dark;--bg:#111317;--panel:#1a1d23;--chart:#15171c;--grid:#21252d;--ink:#eef3f6;--mute:#8f98a6;--line:#2b303a;--up:#3ee6c8;--down:#ff5a8a;--acc:#7ff3ec;--orange:#ffc857;--violet:#b26bff;--glow:0 0 18px rgb(127 243 236/.35)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(55% 40% at 8% 0%,rgb(62 200 190/.16),transparent 70%),radial-gradient(50% 40% at 95% 6%,rgb(160 80 220/.16),transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +34,7 @@ h1,h2{font-family:Outfit,Inter,sans-serif;text-wrap:balance;margin:0}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
 </style>
 <header class="top"><h1>chart <b>101</b></h1><img class="logo" src="logo.jpg" alt="Logo chart 101" width="68" height="68"></header>
-<div class="fig" id="fig"><canvas id="cv" aria-label="Grafic cu lumânări pe care poți desena"></canvas></div>
+<div class="fig" id="fig"><canvas id="cv" aria-label="Candlestick chart you can draw on"></canvas></div>
 
 <style>
 .bar{display:flex;gap:6px;overflow-x:auto;padding:10px 1px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
@@ -54,35 +54,35 @@ h1,h2{font-family:Outfit,Inter,sans-serif;text-wrap:balance;margin:0}
 .size input{width:140px;accent-color:var(--acc);height:44px}
 .size output{color:var(--ink);font-weight:600;min-width:2ch}
 </style>
-<div class="bar" id="tools" role="toolbar" aria-label="Unelte">
-<button data-t="candle"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3v4M8 17v4M16 5v3M16 15v4"/><rect x="5.5" y="7" width="5" height="10" rx="1"/><rect x="13.5" y="8" width="5" height="7" rx="1"/></svg>Lumânare</button>
-<button data-t="adjust"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>Ajustează</button>
+<div class="bar" id="tools" role="toolbar" aria-label="Tools">
+<button data-t="candle"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3v4M8 17v4M16 5v3M16 15v4"/><rect x="5.5" y="7" width="5" height="10" rx="1"/><rect x="13.5" y="8" width="5" height="7" rx="1"/></svg>Candle</button>
+<button data-t="adjust"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>Adjust</button>
 <button data-t="trend"><svg class="ic" viewBox="0 0 24 24"><path d="M5 18L19 6"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/></svg>Trend</button>
-<button data-t="hline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4M10 12h4M17 12h4"/></svg>Nivel</button>
-<button data-t="rect"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>Zonă</button>
-<button data-t="arrow"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg>Săgeată</button>
+<button data-t="hline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4M10 12h4M17 12h4"/></svg>Level</button>
+<button data-t="rect"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>Zone</button>
+<button data-t="arrow"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg>Arrow</button>
 <button data-t="fib"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16M4 9.5h16M4 13h16M4 16.5h16M4 20h16"/></svg>Fibonacci</button>
-<button data-t="pen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19c4-1 5-6 8-8s5 0 8-6"/></svg>Pix</button>
+<button data-t="pen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19c4-1 5-6 8-8s5 0 8-6"/></svg>Pen</button>
 <button data-t="text"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>Text</button>
-<button data-t="erase"><svg class="ic" viewBox="0 0 24 24"><path d="M8 20h12M4.5 14.5l9-9.5 6 6-8 8.5H9z"/></svg>Gumă</button>
+<button data-t="erase"><svg class="ic" viewBox="0 0 24 24"><path d="M8 20h12M4.5 14.5l9-9.5 6 6-8 8.5H9z"/></svg>Erase</button>
 </div>
 <div class="row2">
-<div class="sw" id="sw" aria-label="Culoarea desenului">
+<div class="sw" id="sw" aria-label="Drawing color">
 <button data-c="0" aria-label="Cyan"><i style="background:var(--acc)"></i></button>
-<button data-c="1" aria-label="Galben"><i style="background:var(--orange)"></i></button>
+<button data-c="1" aria-label="Yellow"><i style="background:var(--orange)"></i></button>
 <button data-c="2" aria-label="Violet"><i style="background:var(--violet)"></i></button>
-<button data-c="3" aria-label="Alb"><i style="background:var(--ink)"></i></button>
+<button data-c="3" aria-label="White"><i style="background:var(--ink)"></i></button>
 </div>
 <div class="acts">
-<button id="bu"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>Anulează</button>
-<button id="br"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg>Refă</button>
-<button id="bp"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Redă</span></button>
-<button id="bi"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Imagine</button>
-<button id="bc"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Golește</button>
+<button id="bu"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+<button id="br"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg>Redo</button>
+<button id="bp"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span></button>
+<button id="bi"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Image</button>
+<button id="bc"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Clear</button>
 </div>
 </div>
 <div class="row2"><p class="hint" id="hint"></p>
-<label class="size">Lumânări pe ecran <input type="range" id="nIn" min="10" max="60" step="1"> <output id="nOut"></output></label></div>
+<label class="size">Candles on screen <input type="range" id="nIn" min="10" max="60" step="1"> <output id="nOut"></output></label></div>
 
 <style>
 .pre{margin-top:28px;display:grid;gap:12px}
@@ -94,10 +94,10 @@ h1,h2{font-family:Outfit,Inter,sans-serif;text-wrap:balance;margin:0}
 .small{font-size:13px;color:var(--mute);margin:0}
 </style>
 <section class="pre">
-<h2>Tipare gata făcute</h2>
+<h2>Ready-made patterns</h2>
 <div class="chips" id="chips"></div>
 <p class="note" id="note"></p>
-<p class="small">Graficele din tipare sunt generate, nu prețuri reale. Totul se poate modifica și se păstrează în acest browser.</p>
+<p class="small">Pattern charts are generated, not real prices. Everything is editable and saved in this browser.</p>
 </section>
 </div>
 
@@ -113,8 +113,8 @@ h1,h2{font-family:Outfit,Inter,sans-serif;text-wrap:balance;margin:0}
 .card button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500}
 .card .pri{background:var(--acc);border-color:var(--acc);color:#0b1416}
 </style>
-<div class="dlg" id="dlg" hidden><form class="card" id="tf"><label for="ti">Text pe grafic</label><input id="ti" maxlength="40" autocomplete="off" placeholder="ex. Suport, Intrare, Stop loss"><div class="row"><button type="button" id="tc">Renunță</button><button class="pri">Adaugă</button></div></form></div>
-<div class="dlg" id="imgd" hidden><div class="card"><img id="im" alt="Graficul tău ca imagine"><p>Ține apăsat pe imagine (telefon) sau click dreapta (calculator) ca s-o salvezi sau s-o trimiți.</p><div class="row"><button class="pri" id="ic">Închide</button></div></div></div>
+<div class="dlg" id="dlg" hidden><form class="card" id="tf"><label for="ti">Text on chart</label><input id="ti" maxlength="40" autocomplete="off" placeholder="e.g. Support, Entry, Stop loss"><div class="row"><button type="button" id="tc">Cancel</button><button class="pri">Add</button></div></form></div>
+<div class="dlg" id="imgd" hidden><div class="card"><img id="im" alt="Your chart as an image"><p>Press and hold the image (phone) or right-click it (computer) to save or share it.</p><div class="row"><button class="pri" id="ic">Close</button></div></div></div>
 
 <script>
 {
@@ -130,7 +130,7 @@ const cw=()=>(W-P.l-P.r)/N,X=i=>P.l+(i+.5)*cw(),Y=p=>P.t+(100-p)/100*(H-P.t-P.b)
 const ci=x=>(x-P.l)/cw()-.5,pv=y=>100-(y-P.t)/(H-P.t-P.b)*100;
 const F='Inter,system-ui,sans-serif';
 
-const HINT={candle:'Apasă într-o coloană și trage: în sus iese o lumânare verde, în jos una roșie. O atingere scurtă face un doji.',adjust:'Trage de punctele unei lumânări: maxim, deschidere, închidere, minim.',trend:'Trage între două puncte ca să unești minime sau maxime.',hline:'Atinge un preț pentru suport sau rezistență; trage ca să potrivești nivelul.',rect:'Trage un dreptunghi peste o zonă de preț.',arrow:'Trage de unde pleacă săgeata până unde arată.',fib:'Trage de la un minim la un maxim (sau invers) pentru retragerile Fibonacci.',pen:'Desenează liber cu degetul.',text:'Atinge locul unde vrei o etichetă.',erase:'Atinge un desen sau o lumânare ca s-o ștergi.'};
+const HINT={candle:'Press in a column and drag: up makes a green candle, down a red one. A short tap makes a doji.',adjust:'Drag the points of a candle: high, open, close, low.',trend:'Drag between two points to connect lows or highs.',hline:'Tap a price for support or resistance; drag to fine-tune the level.',rect:'Drag a rectangle over a price zone.',arrow:'Drag from where the arrow starts to where it points.',fib:'Drag from a low to a high (or the reverse) for Fibonacci retracements.',pen:'Draw freely with your finger.',text:'Tap where you want a label.',erase:'Tap a drawing or a candle to delete it.'};
 
 function size(){const r=fig.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
 function seg(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
@@ -172,10 +172,10 @@ function legend(lim){
   let i=sel;if(i<0||i>=lim||!candles[i]){i=-1;for(let j=lim-1;j>=0;j--)if(candles[j]){i=j;break}}
   if(i<0)return;const k=candles[i],c=k.c>=k.o?C.up:C.down,ch=(k.c-k.o)/Math.max(k.o,.1)*100;
   ctx.font='500 12px '+F;ctx.textBaseline='middle';ctx.textAlign='left';let x=P.l+6;
-  for(const [t,col,g] of [['#'+(i+1),C.mute,10],['D',C.mute,4],[k.o.toFixed(1),c,10],['Max',C.mute,4],[k.h.toFixed(1),c,10],['Min',C.mute,4],[k.l.toFixed(1),c,10],['Î',C.mute,4],[k.c.toFixed(1),c,10],[(ch>=0?'+':'')+ch.toFixed(1)+'%',c,0]]){ctx.fillStyle=col;ctx.fillText(t,x,15);x+=ctx.measureText(t).width+g}
+  for(const [t,col,g] of [['#'+(i+1),C.mute,10],['O',C.mute,4],[k.o.toFixed(1),c,10],['H',C.mute,4],[k.h.toFixed(1),c,10],['L',C.mute,4],[k.l.toFixed(1),c,10],['C',C.mute,4],[k.c.toFixed(1),c,10],[(ch>=0?'+':'')+ch.toFixed(1)+'%',c,0]]){ctx.fillStyle=col;ctx.fillText(t,x,15);x+=ctx.measureText(t).width+g}
 }
 
-/* istoric și salvare */
+/* history and saving */
 const state=()=>JSON.stringify({N,candles,shapes,cur});
 function snap(){hist.push(state());if(hist.length>80)hist.shift();fut=[];btns()}
 function restore(j){const o=JSON.parse(j);N=o.N;candles=o.candles;shapes=o.shapes;cur=o.cur;sel=-1;syncN();syncNote()}
@@ -185,7 +185,7 @@ function redo(){if(!fut.length)return;hist.push(state());restore(fut.pop());save
 function btns(){$('bu').disabled=!hist.length;$('br').disabled=!fut.length}
 function syncN(){nIn.value=N;nOut.textContent=N}
 
-/* lumânări */
+/* candles */
 function setC(col,v0,v1){const b=Math.abs(v1-v0),w=b<.5?3:Math.max(1.5,b*.3);candles[col]={o:+v0.toFixed(1),c:+v1.toFixed(1),h:+cl(Math.max(v0,v1)+w).toFixed(1),l:+cl(Math.min(v0,v1)-w).toFixed(1)}}
 function adj(col,q,v){const k=candles[col];k[q]=+v.toFixed(1);if(q==='h')k.h=Math.max(k.h,k.o,k.c);else if(q==='l')k.l=Math.min(k.l,k.o,k.c);else{k.h=Math.max(k.h,k.o,k.c);k.l=Math.min(k.l,k.o,k.c)}}
 function sd(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
@@ -228,7 +228,7 @@ function up(){
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
-/* tipare */
+/* patterns */
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=k=>{for(const q in k)k[q]=Math.round(cl(k[q])*10)/10;return k};
 const mk=(o,c,r,vol=2)=>R({o,c,h:Math.max(o,c)+r()*vol*1.1+.3,l:Math.min(o,c)-r()*vol*1.1-.3});
@@ -241,41 +241,41 @@ function tl(a,upw){const q=upw?'l':'h',A=argx(a,0,5,q,!upw);let best=upw?1e9:-1e
   let e=a.length+2,v=a[A][q]+best*(e-A);if(v>98||v<2){const bd=v>98?98:2;e=A+(bd-a[A][q])/best;v=bd}
   return{line:{t:'trend',c:0,p:[{i:A,v:a[A][q]},{i:e,v}]},A,e,best,v0:a[A][q]}}
 const PRE={
-  up:{n:'Trend ascendent',note:'Trend ascendent: fiecare maxim și fiecare minim e mai sus decât precedentul. Linia de trend unește minimele; cât timp prețul o respectă, cumpărătorii controlează piața. O închidere clară sub ea e primul semnal de slăbiciune.',
-    f(r){const a=gen([18,34,28,48,42,62,56,80],26,r,2.2),t=tl(a,true),m=(t.A+t.e)/2;return{a,s:[t.line,T('Minime tot mai sus',m,t.v0+t.best*(m-t.A)-7)]}}},
-  down:{n:'Trend descendent',note:'Trend descendent: maxime și minime tot mai jos. Linia de trend se trage peste maxime și lucrează ca rezistență dinamică; o închidere clară deasupra ei poate anunța sfârșitul scăderii.',
-    f(r){const a=gen([82,66,72,52,58,40,46,22],26,r,2.2),t=tl(a,false),m=(t.A+t.e)/2;return{a,s:[t.line,T('Maxime tot mai jos',m,t.v0+t.best*(m-t.A)+7)]}}},
-  range:{n:'Range și breakout',note:'Range: prețul oscilează între suport (unde intră cumpărătorii) și rezistență (unde vând vânzătorii). Breakout-ul e o închidere fermă în afara intervalului, ideal cu volum mare. Fosta rezistență devine adesea suport.',
+  up:{n:'Uptrend',note:'Uptrend: every high and every low is higher than the one before. The trend line connects the lows; as long as price respects it, buyers control the market. A clear close below it is the first sign of weakness.',
+    f(r){const a=gen([18,34,28,48,42,62,56,80],26,r,2.2),t=tl(a,true),m=(t.A+t.e)/2;return{a,s:[t.line,T('Higher lows',m,t.v0+t.best*(m-t.A)-7)]}}},
+  down:{n:'Downtrend',note:'Downtrend: highs and lows keep getting lower. The trend line is drawn across the highs and acts as dynamic resistance; a clear close above it can signal the end of the decline.',
+    f(r){const a=gen([82,66,72,52,58,40,46,22],26,r,2.2),t=tl(a,false),m=(t.A+t.e)/2;return{a,s:[t.line,T('Lower highs',m,t.v0+t.best*(m-t.A)+7)]}}},
+  range:{n:'Range and breakout',note:'Range: price oscillates between support (where buyers step in) and resistance (where sellers step in). A breakout is a firm close outside the range, ideally on high volume. Former resistance often becomes support.',
     f(r){const a=gen([48,57,44,57,44,56,45,56],22,r,1.6);let hi=0,lo=100;a.forEach(k=>{hi=Math.max(hi,k.h);lo=Math.min(lo,k.l)});cont(a,5,4.2,r);
-      return{a,s:[{t:'hline',c:1,p:[{i:0,v:hi}]},{t:'hline',c:0,p:[{i:0,v:lo}]},T('Rezistență',4,hi+4,1),T('Suport',4,lo-4,0),T('Breakout',a.length-4,a[a.length-1].h+6,1)]}}},
-  hammer:{n:'Ciocan',note:'Ciocan: apare după o scădere. Corp mic sus și umbră de jos de cel puțin două ori cât corpul. Vânzătorii au împins prețul mult în jos, dar cumpărătorii l-au readus aproape de deschidere. Confirmarea vine de la lumânarea următoare.',
+      return{a,s:[{t:'hline',c:1,p:[{i:0,v:hi}]},{t:'hline',c:0,p:[{i:0,v:lo}]},T('Resistance',4,hi+4,1),T('Support',4,lo-4,0),T('Breakout',a.length-4,a[a.length-1].h+6,1)]}}},
+  hammer:{n:'Hammer',note:'Hammer: appears after a decline. Small body at the top and a lower wick at least twice the size of the body. Sellers pushed price far down, but buyers brought it back near the open. Confirmation comes from the next candle.',
     f(r){const a=gen([80,74,64,56,44],15,r,1.8),L=a[a.length-1].c;a.push(R({o:L-.6,c:L+.8,h:L+1.3,l:L-11}));const i=a.length-1,lo=a[i].l;cont(a,5,3.2,r);
-      return{a,s:[{t:'arrow',c:1,p:[{i:i-3.5,v:lo-9},{i:i-.6,v:lo-1}]},T('Ciocan',i-4,lo-12,1)]}}},
-  engulf:{n:'Înghițire bullish',note:'Înghițire bullish: după o scădere, o lumânare verde al cărei corp acoperă complet corpul roșu de dinainte. Arată că, într-o singură perioadă, cumpărătorii au preluat controlul.',
+      return{a,s:[{t:'arrow',c:1,p:[{i:i-3.5,v:lo-9},{i:i-.6,v:lo-1}]},T('Hammer',i-4,lo-12,1)]}}},
+  engulf:{n:'Bullish engulfing',note:'Bullish engulfing: after a decline, a green candle whose body completely covers the previous red body. It shows buyers took control within a single period.',
     f(r){const a=gen([78,70,62,54,47],14,r,1.8),L=a[a.length-1].c;a.push(R({o:L+.5,c:L-2.6,h:L+1.1,l:L-3.3}));a.push(R({o:L-3.6,c:L+3,h:L+3.6,l:L-4.2}));const i=a.length-1;cont(a,4,3,r);
-      return{a,s:[{t:'rect',c:1,p:[{i:i-1.6,v:L+5},{i:i+.6,v:L-6}]},T('Înghițire',i-.5,L-10,1)]}}},
-  doji:{n:'Doji',note:'Doji: deschiderea și închiderea sunt aproape egale, deci nicio tabără n-a câștigat perioada. După un trend lung semnalează indecizie și un posibil viraj, dar singur nu e semnal de intrare.',
+      return{a,s:[{t:'rect',c:1,p:[{i:i-1.6,v:L+5},{i:i+.6,v:L-6}]},T('Engulfing',i-.5,L-10,1)]}}},
+  doji:{n:'Doji',note:'Doji: open and close are almost equal, so neither side won the period. After a long trend it signals indecision and a possible reversal, but on its own it is not an entry signal.',
     f(r){const a=gen([22,32,40,52,64],14,r,1.8),L=a[a.length-1].c;a.push(R({o:L+.8,c:L+.9,h:L+5,l:L-3.5}));const i=a.length-1;cont(a,5,-3,r);
       return{a,s:[T('Doji',i,L+10,1)]}}},
-  mstar:{n:'Steaua dimineții',note:'Steaua dimineții: trei lumânări după o scădere. O roșie mare, una mică (indecizie, adesea cu gap în jos), apoi o verde care închide peste jumătatea corpului roșu. Model de întoarcere în sus.',
+  mstar:{n:'Morning star',note:'Morning star: three candles after a decline. A large red one, a small one (indecision, often gapping down), then a green one closing above the midpoint of the red body. A bullish reversal pattern.',
     f(r){const a=gen([82,76,68,62,56],13,r,1.8),L=a[a.length-1].c;a.push(R({o:L+.3,c:L-8,h:L+.9,l:L-8.7}));a.push(R({o:L-10,c:L-9.3,h:L-8.6,l:L-11.8}));const i=a.length-1;a.push(R({o:L-9.2,c:L-2,h:L-1.3,l:L-9.8}));cont(a,3,2.6,r);
-      return{a,s:[{t:'rect',c:1,p:[{i:i-1.6,v:L+3},{i:i+1.6,v:L-13.5}]},T('Steaua dimineții',i,L-18,1)]}}},
-  dtop:{n:'Dublu vârf',note:'Dublu vârf: prețul atinge de două ori cam același maxim și nu reușește să-l depășească. Modelul se confirmă abia când prețul închide sub suportul dintre vârfuri (neckline).',
+      return{a,s:[{t:'rect',c:1,p:[{i:i-1.6,v:L+3},{i:i+1.6,v:L-13.5}]},T('Morning star',i,L-18,1)]}}},
+  dtop:{n:'Double top',note:'Double top: price hits roughly the same high twice and fails to break it. The pattern is confirmed only when price closes below the support between the peaks (the neckline).',
     f(r){const a=gen([28,50,70,60,52,60,70,56,42,30],30,r,1.8),p1=argx(a,3,12,'h',true),p2=argx(a,15,25,'h',true),nk=a[argx(a,p1,p2,'l',false)].l;
-      return{a,s:[{t:'hline',c:1,p:[{i:0,v:nk}]},T('Vârf 1',p1,a[p1].h+5),T('Vârf 2',p2,a[p2].h+5),T('Neckline',3,nk-4,1)]}}},
-  hs:{n:'Cap și umeri',note:'Cap și umeri: trei vârfuri, cel din mijloc cel mai înalt. Linia care unește minimele dintre ele e neckline-ul; ruperea ei în jos confirmă întoarcerea trendului. Ținta clasică: înălțimea capului proiectată în jos de la neckline.',
+      return{a,s:[{t:'hline',c:1,p:[{i:0,v:nk}]},T('Peak 1',p1,a[p1].h+5),T('Peak 2',p2,a[p2].h+5),T('Neckline',3,nk-4,1)]}}},
+  hs:{n:'Head and shoulders',note:'Head and shoulders: three peaks, the middle one the highest. The line connecting the lows between them is the neckline; breaking it downward confirms the trend reversal. Classic target: the height of the head projected down from the neckline.',
     f(r){const a=gen([26,44,62,50,47,62,78,62,48,50,62,48,34,24],34,r,1.6),ls=argx(a,2,9,'h',true),hd=argx(a,11,19,'h',true),rs=argx(a,21,29,'h',true),t1=argx(a,ls,hd,'l',false),t2=argx(a,hd,rs,'l',false),s=(a[t2].l-a[t1].l)/(t2-t1),e=a.length+2;
-      return{a,s:[{t:'trend',c:1,p:[{i:t1,v:a[t1].l},{i:e,v:cl(a[t1].l+s*(e-t1))}]},T('Umăr',ls,a[ls].h+5),T('Cap',hd,a[hd].h+5),T('Umăr',rs,a[rs].h+5)]}}},
-  random:{n:'Aleator',note:'Grafic aleator, bun ca teren de joacă: încearcă să găsești singur suporturi, rezistențe și tipare.',
+      return{a,s:[{t:'trend',c:1,p:[{i:t1,v:a[t1].l},{i:e,v:cl(a[t1].l+s*(e-t1))}]},T('Shoulder',ls,a[ls].h+5),T('Head',hd,a[hd].h+5),T('Shoulder',rs,a[rs].h+5)]}}},
+  random:{n:'Random',note:'Random chart, a good playground: try to find supports, resistances and patterns on your own.',
     f(r){const k=[];for(let j=0;j<7;j++)k.push(20+r()*60);return{a:gen(k,30,r,2.4),s:[]}}},
-  empty:{n:'Tablă goală',note:'Tablă goală. Alege unealta Lumânare și desenează-ți propriul scenariu.',f(){return{a:[],s:[]}}}
+  empty:{n:'Blank board',note:'Blank board. Pick the Candle tool and draw your own scenario.',f(){return{a:[],s:[]}}}
 };
 $('chips').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-p="${k}">${p.n}</button>`).join('');
 function syncNote(){$('note').textContent=(PRE[cur]||PRE.empty).note;document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===cur))}
 function preset(k,push){if(playT)stopP();if(push)snap();const o=PRE[k].f(rng(k==='random'?Date.now():1234));candles=o.a;shapes=o.s;N=Math.max(14,Math.min(60,o.a.length+4));cur=k;sel=-1;syncN();syncNote();save();draw()}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)preset(b.dataset.p,true)});
 
-/* unelte și butoane */
+/* tools and buttons */
 function setTool(t){tool=t;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('hint').textContent=HINT[t];draw()}
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)});
 function setCol(c){color=c;document.querySelectorAll('#sw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===c))}
@@ -284,7 +284,7 @@ $('bu').onclick=undo;$('br').onclick=redo;
 $('bc').onclick=()=>{if(playT)stopP();snap();candles=[];shapes=[];cur='empty';sel=-1;syncNote();save();draw()};
 nIn.addEventListener('input',()=>{N=+nIn.value;nOut.textContent=N;draw()});nIn.addEventListener('change',save);
 const lastIdx=()=>{for(let j=Math.min(N,candles.length)-1;j>=0;j--)if(candles[j])return j;return -1};
-function stopP(){clearInterval(playT);playT=null;reveal=null;$('bp').querySelector('span').textContent='Redă';draw()}
+function stopP(){clearInterval(playT);playT=null;reveal=null;$('bp').querySelector('span').textContent='Play';draw()}
 $('bp').onclick=()=>{if(playT){stopP();return}const last=lastIdx();if(last<0)return;reveal=0;sel=-1;$('bp').querySelector('span').textContent='Stop';
   playT=setInterval(()=>{reveal++;if(reveal>last+1){stopP();return}draw()},Math.max(110,Math.min(350,5000/(last+1))))};
 $('bi').onclick=()=>{draw();$('im').src=cv.toDataURL('image/png');$('imgd').hidden=false};
@@ -295,7 +295,7 @@ for(const d of ['dlg','imgd'])$(d).addEventListener('click',e=>{if(e.target.id==
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('dlg').hidden=true;$('imgd').hidden=true}if(!$('dlg').hidden)return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}});
 
-/* pornire */
+/* startup */
 pal();
 let loaded=false;
 try{const s=localStorage.getItem('tabla-lumanari-v1');if(s){const o=JSON.parse(s);if(Array.isArray(o.candles)&&Array.isArray(o.shapes)){N=o.N||26;candles=o.candles;shapes=o.shapes;cur=o.cur||'empty';loaded=true}}}catch(e){}
