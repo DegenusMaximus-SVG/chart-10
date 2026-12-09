@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chart 101</title>
+<meta name="claude:search" content="chart 101 este o tablă interactivă pentru desenat grafice cu lumânări japoneze, folosită ca să explici noțiuni de trading. Tragi cu degetul ca să creezi lumânări verzi sau roșii, le ajustezi maximul, minimul, deschiderea și închiderea, apoi adaugi linii de trend, suport și rezistență, zone, săgeți, niveluri Fibonacci, desen liber și etichete. Are tipare gata făcute (ciocan, doji, înghițire, steaua dimineții, dublu vârf, cap și umeri, breakout) cu explicații și o redare pas cu pas. Seamănă cu un grafic de tip TradingView simplificat, pe fundal cărbune cu accente neon cyan și violet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practic, cu atmosfera brandului chart 101
+   IDEA: ecranul unui trader luminat ca logo-ul: triunghi alb, neon cyan și violet pe cărbune
+   PICTURE: graficul însuși, mare, sus; uneltele sub deget
+   COLOUR and TYPE: cărbune #14161b, cyan #7ff3ec, violet #b26bff; lumânări cyan-verde / roz-roșu; Outfit + Inter
+   LAYOUT: logo și titlu, grafic, bară de unelte, tipare cu explicație */
+:root{color-scheme:dark;--bg:#111317;--panel:#1a1d23;--chart:#15171c;--grid:#21252d;--ink:#eef3f6;--mute:#8f98a6;--line:#2b303a;--up:#3ee6c8;--down:#ff5a8a;--acc:#7ff3ec;--orange:#ffc857;--violet:#b26bff;--glow:0 0 18px rgb(127 243 236/.35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(55% 40% at 8% 0%,rgb(62 200 190/.16),transparent 70%),radial-gradient(50% 40% at 95% 6%,rgb(160 80 220/.16),transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 48px}
+h1,h2{font-family:Outfit,Inter,sans-serif;text-wrap:balance;margin:0}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;font-weight:700;letter-spacing:-.01em;text-shadow:0 0 22px rgb(127 243 236/.35)}
+.top h1 b{font-weight:700;color:var(--acc)}
+.logo{width:clamp(52px,8vw,68px);height:auto;aspect-ratio:1;border-radius:14px;flex:none;box-shadow:0 0 0 1px var(--line),0 0 26px rgb(127 243 236/.22),0 0 40px rgb(178 107 255/.18)}
+.fig{position:relative;height:clamp(320px,58vh,580px);border:1px solid var(--line);border-radius:14px;box-shadow:0 0 50px rgb(127 243 236/.06),0 0 70px rgb(178 107 255/.06);overflow:hidden;background:var(--chart)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+</style>
+<header class="top"><h1>chart <b>101</b></h1><img class="logo" src="logo.jpg" alt="Logo chart 101" width="68" height="68"></header>
+<div class="fig" id="fig"><canvas id="cv" aria-label="Grafic cu lumânări pe care poți desena"></canvas></div>
+
+<style>
+.bar{display:flex;gap:6px;overflow-x:auto;padding:10px 1px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.bar::-webkit-scrollbar{display:none}
+.bar button{flex:none;display:grid;justify-items:center;align-content:center;gap:2px;min-width:66px;min-height:58px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px;font-weight:500;scroll-snap-align:start}
+.bar button[aria-pressed=true]{background:rgb(127 243 236/.1);border-color:var(--acc);color:var(--acc);box-shadow:var(--glow)}
+.row2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:8px}
+.sw{display:flex;gap:6px;align-items:center}
+.sw button{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.sw i{display:block;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;font-weight:500}
+.acts button:disabled{opacity:.4;cursor:default}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0;min-height:1.6em}
+.size{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.size input{width:140px;accent-color:var(--acc);height:44px}
+.size output{color:var(--ink);font-weight:600;min-width:2ch}
+</style>
+<div class="bar" id="tools" role="toolbar" aria-label="Unelte">
+<button data-t="candle"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3v4M8 17v4M16 5v3M16 15v4"/><rect x="5.5" y="7" width="5" height="10" rx="1"/><rect x="13.5" y="8" width="5" height="7" rx="1"/></svg>Lumânare</button>
+<button data-t="adjust"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>Ajustează</button>
+<button data-t="trend"><svg class="ic" viewBox="0 0 24 24"><path d="M5 18L19 6"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/></svg>Trend</button>
+<button data-t="hline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4M10 12h4M17 12h4"/></svg>Nivel</button>
+<button data-t="rect"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>Zonă</button>
+<button data-t="arrow"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg>Săgeată</button>
+<button data-t="fib"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16M4 9.5h16M4 13h16M4 16.5h16M4 20h16"/></svg>Fibonacci</button>
+<button data-t="pen"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19c4-1 5-6 8-8s5 0 8-6"/></svg>Pix</button>
+<button data-t="text"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>Text</button>
+<button data-t="erase"><svg class="ic" viewBox="0 0 24 24"><path d="M8 20h12M4.5 14.5l9-9.5 6 6-8 8.5H9z"/></svg>Gumă</button>
+</div>
+<div class="row2">
+<div class="sw" id="sw" aria-label="Culoarea desenului">
+<button data-c="0" aria-label="Cyan"><i style="background:var(--acc)"></i></button>
+<button data-c="1" aria-label="Galben"><i style="background:var(--orange)"></i></button>
+<button data-c="2" aria-label="Violet"><i style="background:var(--violet)"></i></button>
+<button data-c="3" aria-label="Alb"><i style="background:var(--ink)"></i></button>
+</div>
+<div class="acts">
+<button id="bu"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>Anulează</button>
+<button id="br"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg>Refă</button>
+<button id="bp"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Redă</span></button>
+<button id="bi"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Imagine</button>
+<button id="bc"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Golește</button>
+</div>
+</div>
+<div class="row2"><p class="hint" id="hint"></p>
+<label class="size">Lumânări pe ecran <input type="range" id="nIn" min="10" max="60" step="1"> <output id="nOut"></output></label></div>
+
+<style>
+.pre{margin-top:28px;display:grid;gap:12px}
+.pre h2{font-size:22px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500}
+.chips button[aria-pressed=true]{background:rgb(178 107 255/.18);border-color:var(--violet);color:var(--ink);box-shadow:0 0 16px rgb(178 107 255/.3)}
+.note{margin:0;padding:14px 16px;border-left:3px solid var(--violet);background:var(--panel);border-radius:0 10px 10px 0;max-width:72ch}
+.small{font-size:13px;color:var(--mute);margin:0}
+</style>
+<section class="pre">
+<h2>Tipare gata făcute</h2>
+<div class="chips" id="chips"></div>
+<p class="note" id="note"></p>
+<p class="small">Graficele din tipare sunt generate, nu prețuri reale. Totul se poate modifica și se păstrează în acest browser.</p>
+</section>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.45);padding:16px;z-index:5}
+.dlg[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(560px,100%);display:grid;gap:12px}
+.card label{font-weight:600}
+.card input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.card img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.card p{margin:0;font-size:14px;color:var(--mute)}
+.card .row{display:flex;gap:8px;justify-content:flex-end}
+.card button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.card .pri{background:var(--acc);border-color:var(--acc);color:#0b1416}
+</style>
+<div class="dlg" id="dlg" hidden><form class="card" id="tf"><label for="ti">Text pe grafic</label><input id="ti" maxlength="40" autocomplete="off" placeholder="ex. Suport, Intrare, Stop loss"><div class="row"><button type="button" id="tc">Renunță</button><button class="pri">Adaugă</button></div></form></div>
+<div class="dlg" id="imgd" hidden><div class="card"><img id="im" alt="Graficul tău ca imagine"><p>Ține apăsat pe imagine (telefon) sau click dreapta (calculator) ca s-o salvezi sau s-o trimiți.</p><div class="row"><button class="pri" id="ic">Închide</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig'),nIn=$('nIn'),nOut=$('nOut');
+const P={l:8,r:48,t:30,b:22},C={};
+let W=0,H=0,N=26,candles=[],shapes=[],tool='candle',color=0,hist=[],fut=[],draft=null,drag=null,sel=-1,reveal=null,playT=null,cur='up',pendQ=null;
+const cl=v=>Math.max(0,Math.min(100,v));
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+const rv=v=>{pr.style.color=`var(${v})`;return getComputedStyle(pr).color};
+function pal(){for(const k of ['chart','grid','mute','ink','up','down','acc'])C[k]=rv('--'+k);C.d=[rv('--acc'),rv('--orange'),rv('--violet'),rv('--ink')]}
+const cw=()=>(W-P.l-P.r)/N,X=i=>P.l+(i+.5)*cw(),Y=p=>P.t+(100-p)/100*(H-P.t-P.b);
+const ci=x=>(x-P.l)/cw()-.5,pv=y=>100-(y-P.t)/(H-P.t-P.b)*100;
+const F='Inter,system-ui,sans-serif';
+
+const HINT={candle:'Apasă într-o coloană și trage: în sus iese o lumânare verde, în jos una roșie. O atingere scurtă face un doji.',adjust:'Trage de punctele unei lumânări: maxim, deschidere, închidere, minim.',trend:'Trage între două puncte ca să unești minime sau maxime.',hline:'Atinge un preț pentru suport sau rezistență; trage ca să potrivești nivelul.',rect:'Trage un dreptunghi peste o zonă de preț.',arrow:'Trage de unde pleacă săgeata până unde arată.',fib:'Trage de la un minim la un maxim (sau invers) pentru retragerile Fibonacci.',pen:'Desenează liber cu degetul.',text:'Atinge locul unde vrei o etichetă.',erase:'Atinge un desen sau o lumânare ca s-o ștergi.'};
+
+function size(){const r=fig.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function seg(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function tag(y,v,c){ctx.fillStyle=c;rr(W-P.r+2,y-9,P.r-4,18,4);ctx.fill();ctx.fillStyle=C.chart;ctx.font='600 11px '+F;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(v.toFixed(1),W-P.r/2+1,y)}
+
+function draw(){
+  if(!W)return;
+  ctx.fillStyle=C.chart;ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=1;ctx.font='500 11px '+F;ctx.textBaseline='middle';
+  for(let p=0;p<=100;p+=10){const y=Math.round(Y(p))+.5;ctx.strokeStyle=C.grid;seg(P.l,y,W-P.r,y);ctx.fillStyle=C.mute;ctx.textAlign='left';ctx.fillText(p,W-P.r+8,y)}
+  {const cx=(P.l+W-P.r)/2,cy=(P.t+H-P.b)/2+8,s=Math.min(W-P.l-P.r,H-P.t-P.b)*.36;ctx.save();ctx.globalAlpha=.07;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-s);ctx.lineTo(cx+s*.95,cy+s*.65);ctx.lineTo(cx-s*.95,cy+s*.65);ctx.closePath();ctx.stroke();ctx.restore()}
+  const w=cw(),step=w<14?10:5;
+  for(let i=0;i<N;i+=step){const x=Math.round(X(i))+.5;ctx.strokeStyle=C.grid;seg(x,P.t,x,H-P.b);ctx.fillStyle=C.mute;ctx.textAlign='center';ctx.fillText(i+1,x,H-P.b/2+1)}
+  const lim=reveal==null?N:Math.min(N,reveal),bw=Math.max(2,Math.min(w*.64,30));
+  for(let i=0;i<lim;i++){const k=candles[i];if(!k)continue;const c=k.c>=k.o?C.up:C.down,x=X(i);
+    ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,Math.min(2,w*.08));seg(x,Y(k.h),x,Y(k.l));
+    const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));ctx.fillStyle=c;ctx.fillRect(x-bw/2,y1,bw,Math.max(1.5,y2-y1))}
+  if(tool==='adjust'&&reveal==null)for(let i=0;i<N;i++){const k=candles[i];if(!k)continue;const b=i===sel;for(const q of 'hocl')dot(X(i),Y(k[q]),b?6:2.5,b?C.acc:C.mute)}
+  if(reveal==null)shapes.forEach(drawShape);
+  if(draft)drawShape(draft);
+  legend(lim);
+}
+function drawShape(s){
+  const c=C.d[s.c]||C.acc,a=s.p[0],b=s.p[s.p.length-1],ax=X(a.i),ay=Y(a.v),bx=X(b.i),by=Y(b.v);
+  ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+  if(s.t==='trend'){seg(ax,ay,bx,by);dot(ax,ay,3.5,c);dot(bx,by,3.5,c)}
+  else if(s.t==='hline'){ctx.setLineDash([7,5]);seg(P.l,ay,W-P.r,ay);ctx.setLineDash([]);tag(ay,a.v,c)}
+  else if(s.t==='rect'){const x=Math.min(ax,bx),y=Math.min(ay,by),w=Math.abs(bx-ax),h=Math.abs(by-ay);ctx.globalAlpha=.14;ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h)}
+  else if(s.t==='arrow'){seg(ax,ay,bx,by);const an=Math.atan2(by-ay,bx-ax),L=13;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-L*Math.cos(an-.45),by-L*Math.sin(an-.45));ctx.lineTo(bx-L*Math.cos(an+.45),by-L*Math.sin(an+.45));ctx.closePath();ctx.fill()}
+  else if(s.t==='pen'){ctx.beginPath();s.p.forEach((q,j)=>{const x=X(q.i),y=Y(q.v);j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+  else if(s.t==='text'){ctx.font='600 14px '+F;ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(s.s).width;ctx.globalAlpha=.88;ctx.fillStyle=C.chart;rr(ax-tw/2-6,ay-11,tw+12,22,6);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.fillText(s.s,ax,ay)}
+  else if(s.t==='fib'){const x0=Math.min(ax,bx);ctx.lineWidth=1;ctx.setLineDash([4,4]);seg(ax,ay,bx,by);ctx.setLineDash([]);ctx.font='500 11px '+F;ctx.textAlign='left';ctx.textBaseline='bottom';
+    for(const f of [0,.236,.382,.5,.618,.786,1]){const v=b.v-(b.v-a.v)*f,y=Y(v);ctx.globalAlpha=f===.5||f===.618?1:.55;seg(x0,y,W-P.r,y);ctx.fillText(f+'  ·  '+v.toFixed(1),x0+4,y-2)}}
+  ctx.restore();
+}
+function legend(lim){
+  let i=sel;if(i<0||i>=lim||!candles[i]){i=-1;for(let j=lim-1;j>=0;j--)if(candles[j]){i=j;break}}
+  if(i<0)return;const k=candles[i],c=k.c>=k.o?C.up:C.down,ch=(k.c-k.o)/Math.max(k.o,.1)*100;
+  ctx.font='500 12px '+F;ctx.textBaseline='middle';ctx.textAlign='left';let x=P.l+6;
+  for(const [t,col,g] of [['#'+(i+1),C.mute,10],['D',C.mute,4],[k.o.toFixed(1),c,10],['Max',C.mute,4],[k.h.toFixed(1),c,10],['Min',C.mute,4],[k.l.toFixed(1),c,10],['Î',C.mute,4],[k.c.toFixed(1),c,10],[(ch>=0?'+':'')+ch.toFixed(1)+'%',c,0]]){ctx.fillStyle=col;ctx.fillText(t,x,15);x+=ctx.measureText(t).width+g}
+}
+
+/* istoric și salvare */
+const state=()=>JSON.stringify({N,candles,shapes,cur});
+function snap(){hist.push(state());if(hist.length>80)hist.shift();fut=[];btns()}
+function restore(j){const o=JSON.parse(j);N=o.N;candles=o.candles;shapes=o.shapes;cur=o.cur;sel=-1;syncN();syncNote()}
+function save(){try{localStorage.setItem('tabla-lumanari-v1',state())}catch(e){}btns()}
+function undo(){if(!hist.length)return;fut.push(state());restore(hist.pop());save();draw()}
+function redo(){if(!fut.length)return;hist.push(state());restore(fut.pop());save();draw()}
+function btns(){$('bu').disabled=!hist.length;$('br').disabled=!fut.length}
+function syncN(){nIn.value=N;nOut.textContent=N}
+
+/* lumânări */
+function setC(col,v0,v1){const b=Math.abs(v1-v0),w=b<.5?3:Math.max(1.5,b*.3);candles[col]={o:+v0.toFixed(1),c:+v1.toFixed(1),h:+cl(Math.max(v0,v1)+w).toFixed(1),l:+cl(Math.min(v0,v1)-w).toFixed(1)}}
+function adj(col,q,v){const k=candles[col];k[q]=+v.toFixed(1);if(q==='h')k.h=Math.max(k.h,k.o,k.c);else if(q==='l')k.l=Math.min(k.l,k.o,k.c);else{k.h=Math.max(k.h,k.o,k.c);k.l=Math.min(k.l,k.o,k.c)}}
+function sd(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
+function hit(s,x,y){const Q=s.p.map(q=>[X(q.i),Y(q.v)]),[ax,ay]=Q[0],[bx,by]=Q[Q.length-1];
+  if(s.t==='hline')return Math.abs(y-ay);
+  if(s.t==='rect')return x>=Math.min(ax,bx)-6&&x<=Math.max(ax,bx)+6&&y>=Math.min(ay,by)-6&&y<=Math.max(ay,by)+6?0:99;
+  if(s.t==='text'){ctx.font='600 14px '+F;return Math.abs(x-ax)<ctx.measureText(s.s).width/2+8&&Math.abs(y-ay)<14?0:99}
+  if(s.t==='pen'){let m=99;for(let j=1;j<Q.length;j++)m=Math.min(m,sd(x,y,...Q[j-1],...Q[j]));return m}
+  if(s.t==='fib'){if(x<Math.min(ax,bx)-6)return 99;let m=sd(x,y,ax,ay,bx,by);for(const f of [0,.236,.382,.5,.618,.786,1])m=Math.min(m,Math.abs(y-Y(s.p[1].v-(s.p[1].v-s.p[0].v)*f)));return m}
+  return sd(x,y,ax,ay,bx,by)}
+function erase(x,y,col,v){
+  for(let j=shapes.length-1;j>=0;j--)if(hit(shapes[j],x,y)<12){snap();shapes.splice(j,1);save();draw();return}
+  const k=candles[col];if(k&&v<=k.h+3&&v>=k.l-3){snap();candles[col]=null;if(sel===col)sel=-1;save();draw()}
+}
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+
+cv.addEventListener('pointerdown',e=>{
+  if(playT||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  const {x,y}=pt(e),i=ci(x),v=cl(pv(y)),col=Math.round(i),q={i,v};
+  if(tool==='candle'){if(col<0||col>=N)return;snap();drag={t:'c',col,v0:v};setC(col,v,v);sel=col}
+  else if(tool==='adjust'){if(!candles[col])return;snap();const k=candles[col];let best='c',bd=1e9;for(const key of 'hocl'){const d=Math.abs(Y(k[key])-y);if(d<bd){bd=d;best=key}}drag={t:'a',col,k:best};sel=col}
+  else if(tool==='text'){pendQ=q;$('ti').value='';$('dlg').hidden=false;$('ti').focus();return}
+  else if(tool==='erase'){erase(x,y,col,v);return}
+  else draft={t:tool,c:color,p:tool==='pen'||tool==='hline'?[q]:[q,{i,v}]};
+  draw();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag&&!draft)return;const {x,y}=pt(e),i=ci(x),v=cl(pv(y));
+  if(drag&&drag.t==='c')setC(drag.col,drag.v0,v);
+  else if(drag)adj(drag.col,drag.k,v);
+  else if(draft.t==='pen'){const l=draft.p[draft.p.length-1];if(Math.hypot(X(l.i)-x,Y(l.v)-y)>2)draft.p.push({i,v})}
+  else draft.p[draft.p.length-1]={i,v};
+  draw();
+});
+function up(){
+  if(drag){drag=null;save()}
+  if(draft){const a=draft.p[0],b=draft.p[draft.p.length-1],len=Math.hypot(X(a.i)-X(b.i),Y(a.v)-Y(b.v));
+    if(draft.t==='hline'||(draft.t==='pen'?draft.p.length>2:len>6)){snap();shapes.push(draft);save()}draft=null}
+  draw();
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* tipare */
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=k=>{for(const q in k)k[q]=Math.round(cl(k[q])*10)/10;return k};
+const mk=(o,c,r,vol=2)=>R({o,c,h:Math.max(o,c)+r()*vol*1.1+.3,l:Math.min(o,c)-r()*vol*1.1-.3});
+function gen(keys,n,r,vol=2){const a=[];for(let i=0;i<n;i++){const t=i/(n-1)*(keys.length-1),k=Math.min(Math.floor(t),keys.length-2),f=t-k;a.push(keys[k]+(keys[k+1]-keys[k])*f+(r()-.5)*vol*2)}
+  return a.map((c,i)=>mk(i?a[i-1]+(r()-.5)*vol*.5:c+(r()-.5)*vol*2,c,r,vol))}
+function cont(a,n,step,r){for(let j=0;j<n;j++){const o=a[a.length-1].c+(r()-.5)*.6;a.push(mk(o,o+step+(r()-.5)*Math.abs(step)*.6,r,1.6))}return a}
+const T=(s,i,v,c=0)=>({t:'text',c,p:[{i,v:cl(v)}],s});
+const argx=(a,f,t,q,mx)=>{let b=f;for(let i=f;i<=t;i++)if(mx?a[i][q]>a[b][q]:a[i][q]<a[b][q])b=i;return b};
+function tl(a,upw){const q=upw?'l':'h',A=argx(a,0,5,q,!upw);let best=upw?1e9:-1e9;for(let i=A+1;i<a.length;i++){const s=(a[i][q]-a[A][q])/(i-A);if(upw?s<best:s>best)best=s}
+  let e=a.length+2,v=a[A][q]+best*(e-A);if(v>98||v<2){const bd=v>98?98:2;e=A+(bd-a[A][q])/best;v=bd}
+  return{line:{t:'trend',c:0,p:[{i:A,v:a[A][q]},{i:e,v}]},A,e,best,v0:a[A][q]}}
+const PRE={
+  up:{n:'Trend ascendent',note:'Trend ascendent: fiecare maxim și fiecare minim e mai sus decât precedentul. Linia de trend unește minimele; cât timp prețul o respectă, cumpărătorii controlează piața. O închidere clară sub ea e primul semnal de slăbiciune.',
+    f(r){const a=gen([18,34,28,48,42,62,56,80],26,r,2.2),t=tl(a,true),m=(t.A+t.e)/2;return{a,s:[t.line,T('Minime tot mai sus',m,t.v0+t.best*(m-t.A)-7)]}}},
+  down:{n:'Trend descendent',note:'Trend descendent: maxime și minime tot mai jos. Linia de trend se trage peste maxime și lucrează ca rezistență dinamică; o închidere clară deasupra ei poate anunța sfârșitul scăderii.',
+    f(r){const a=gen([82,66,72,52,58,40,46,22],26,r,2.2),t=tl(a,false),m=(t.A+t.e)/2;return{a,s:[t.line,T('Maxime tot mai jos',m,t.v0+t.best*(m-t.A)+7)]}}},
+  range:{n:'Range și breakout',note:'Range: prețul oscilează între suport (unde intră cumpărătorii) și rezistență (unde vând vânzătorii). Breakout-ul e o închidere fermă în afara intervalului, ideal cu volum mare. Fosta rezistență devine adesea suport.',
+    f(r){const a=gen([48,57,44,57,44,56,45,56],22,r,1.6);let hi=0,lo=100;a.forEach(k=>{hi=Math.max(hi,k.h);lo=Math.min(lo,k.l)});cont(a,5,4.2,r);
+      return{a,s:[{t:'hline',c:1,p:[{i:0,v:hi}]},{t:'hline',c:0,p:[{i:0,v:lo}]},T('Rezistență',4,hi+4,1),T('Suport',4,lo-4,0),T('Breakout',a.length-4,a[a.length-1].h+6,1)]}}},
+  hammer:{n:'Ciocan',note:'Ciocan: apare după o scădere. Corp mic sus și umbră de jos de cel puțin două ori cât corpul. Vânzătorii au împins prețul mult în jos, dar cumpărătorii l-au readus aproape de deschidere. Confirmarea vine de la lumânarea următoare.',
+    f(r){const a=gen([80,74,64,56,44],15,r,1.8),L=a[a.length-1].c;a.push(R({o:L-.6,c:L+.8,h:L+1.3,l:L-11}));const i=a.length-1,lo=a[i].l;cont(a,5,3.2,r);
+      return{a,s:[{t:'arrow',c:1,p:[{i:i-3.5,v:lo-9},{i:i-.6,v:lo-1}]},T('Ciocan',i-4,lo-12,1)]}}},
+  engulf:{n:'Înghițire bullish',note:'Înghițire bullish: după o scădere, o lumânare verde al cărei corp acoperă complet corpul roșu de dinainte. Arată că, într-o singură perioadă, cumpărătorii au preluat controlul.',
+    f(r){const a=gen([78,70,62,54,47],14,r,1.8),L=a[a.length-1].c;a.push(R({o:L+.5,c:L-2.6,h:L+1.1,l:L-3.3}));a.push(R({o:L-3.6,c:L+3,h:L+3.6,l:L-4.2}));const i=a.length-1;cont(a,4,3,r);
+      return{a,s:[{t:'rect',c:1,p:[{i:i-1.6,v:L+5},{i:i+.6,v:L-6}]},T('Înghițire',i-.5,L-10,1)]}}},
+  doji:{n:'Doji',note:'Doji: deschiderea și închiderea sunt aproape egale, deci nicio tabără n-a câștigat perioada. După un trend lung semnalează indecizie și un posibil viraj, dar singur nu e semnal de intrare.',
+    f(r){const a=gen([22,32,40,52,64],14,r,1.8),L=a[a.length-1].c;a.push(R({o:L+.8,c:L+.9,h:L+5,l:L-3.5}));const i=a.length-1;cont(a,5,-3,r);
+      return{a,s:[T('Doji',i,L+10,1)]}}},
+  mstar:{n:'Steaua dimineții',note:'Steaua dimineții: trei lumânări după o scădere. O roșie mare, una mică (indecizie, adesea cu gap în jos), apoi o verde care închide peste jumătatea corpului roșu. Model de întoarcere în sus.',
+    f(r){const a=gen([82,76,68,62,56],13,r,1.8),L=a[a.length-1].c;a.push(R({o:L+.3,c:L-8,h:L+.9,l:L-8.7}));a.push(R({o:L-10,c:L-9.3,h:L-8.6,l:L-11.8}));const i=a.length-1;a.push(R({o:L-9.2,c:L-2,h:L-1.3,l:L-9.8}));cont(a,3,2.6,r);
+      return{a,s:[{t:'rect',c:1,p:[{i:i-1.6,v:L+3},{i:i+1.6,v:L-13.5}]},T('Steaua dimineții',i,L-18,1)]}}},
+  dtop:{n:'Dublu vârf',note:'Dublu vârf: prețul atinge de două ori cam același maxim și nu reușește să-l depășească. Modelul se confirmă abia când prețul închide sub suportul dintre vârfuri (neckline).',
+    f(r){const a=gen([28,50,70,60,52,60,70,56,42,30],30,r,1.8),p1=argx(a,3,12,'h',true),p2=argx(a,15,25,'h',true),nk=a[argx(a,p1,p2,'l',false)].l;
+      return{a,s:[{t:'hline',c:1,p:[{i:0,v:nk}]},T('Vârf 1',p1,a[p1].h+5),T('Vârf 2',p2,a[p2].h+5),T('Neckline',3,nk-4,1)]}}},
+  hs:{n:'Cap și umeri',note:'Cap și umeri: trei vârfuri, cel din mijloc cel mai înalt. Linia care unește minimele dintre ele e neckline-ul; ruperea ei în jos confirmă întoarcerea trendului. Ținta clasică: înălțimea capului proiectată în jos de la neckline.',
+    f(r){const a=gen([26,44,62,50,47,62,78,62,48,50,62,48,34,24],34,r,1.6),ls=argx(a,2,9,'h',true),hd=argx(a,11,19,'h',true),rs=argx(a,21,29,'h',true),t1=argx(a,ls,hd,'l',false),t2=argx(a,hd,rs,'l',false),s=(a[t2].l-a[t1].l)/(t2-t1),e=a.length+2;
+      return{a,s:[{t:'trend',c:1,p:[{i:t1,v:a[t1].l},{i:e,v:cl(a[t1].l+s*(e-t1))}]},T('Umăr',ls,a[ls].h+5),T('Cap',hd,a[hd].h+5),T('Umăr',rs,a[rs].h+5)]}}},
+  random:{n:'Aleator',note:'Grafic aleator, bun ca teren de joacă: încearcă să găsești singur suporturi, rezistențe și tipare.',
+    f(r){const k=[];for(let j=0;j<7;j++)k.push(20+r()*60);return{a:gen(k,30,r,2.4),s:[]}}},
+  empty:{n:'Tablă goală',note:'Tablă goală. Alege unealta Lumânare și desenează-ți propriul scenariu.',f(){return{a:[],s:[]}}}
+};
+$('chips').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-p="${k}">${p.n}</button>`).join('');
+function syncNote(){$('note').textContent=(PRE[cur]||PRE.empty).note;document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===cur))}
+function preset(k,push){if(playT)stopP();if(push)snap();const o=PRE[k].f(rng(k==='random'?Date.now():1234));candles=o.a;shapes=o.s;N=Math.max(14,Math.min(60,o.a.length+4));cur=k;sel=-1;syncN();syncNote();save();draw()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)preset(b.dataset.p,true)});
+
+/* unelte și butoane */
+function setTool(t){tool=t;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('hint').textContent=HINT[t];draw()}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)});
+function setCol(c){color=c;document.querySelectorAll('#sw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===c))}
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCol(+b.dataset.c)});
+$('bu').onclick=undo;$('br').onclick=redo;
+$('bc').onclick=()=>{if(playT)stopP();snap();candles=[];shapes=[];cur='empty';sel=-1;syncNote();save();draw()};
+nIn.addEventListener('input',()=>{N=+nIn.value;nOut.textContent=N;draw()});nIn.addEventListener('change',save);
+const lastIdx=()=>{for(let j=Math.min(N,candles.length)-1;j>=0;j--)if(candles[j])return j;return -1};
+function stopP(){clearInterval(playT);playT=null;reveal=null;$('bp').querySelector('span').textContent='Redă';draw()}
+$('bp').onclick=()=>{if(playT){stopP();return}const last=lastIdx();if(last<0)return;reveal=0;sel=-1;$('bp').querySelector('span').textContent='Stop';
+  playT=setInterval(()=>{reveal++;if(reveal>last+1){stopP();return}draw()},Math.max(110,Math.min(350,5000/(last+1))))};
+$('bi').onclick=()=>{draw();$('im').src=cv.toDataURL('image/png');$('imgd').hidden=false};
+$('ic').onclick=()=>{$('imgd').hidden=true};
+$('tc').onclick=()=>{$('dlg').hidden=true};
+$('tf').addEventListener('submit',e=>{e.preventDefault();const s=$('ti').value.trim();if(s&&pendQ){snap();shapes.push({t:'text',c:color,p:[pendQ],s});save();draw()}$('dlg').hidden=true});
+for(const d of ['dlg','imgd'])$(d).addEventListener('click',e=>{if(e.target.id===d)$(d).hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('dlg').hidden=true;$('imgd').hidden=true}if(!$('dlg').hidden)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}});
+
+/* pornire */
+pal();
+let loaded=false;
+try{const s=localStorage.getItem('tabla-lumanari-v1');if(s){const o=JSON.parse(s);if(Array.isArray(o.candles)&&Array.isArray(o.shapes)){N=o.N||26;candles=o.candles;shapes=o.shapes;cur=o.cur||'empty';loaded=true}}}catch(e){}
+if(!loaded)preset('up',false);
+syncN();syncNote();setTool('candle');setCol(0);btns();
+const ro=new ResizeObserver(size);ro.observe(fig);
+const mo=new MutationObserver(()=>{pal();draw()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{pal();draw()});
+if(document.fonts)document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
